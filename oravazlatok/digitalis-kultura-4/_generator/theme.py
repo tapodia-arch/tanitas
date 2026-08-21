@@ -93,15 +93,19 @@ def para(doc_or_cell, text="", *, bold=False, size=12, color=None, space_after=6
 
 def cell_text(cell, text, *, bold=False, size=11, color=None, fill=None, align=None):
     cell.text = ""
-    p = cell.paragraphs[0]
-    p.paragraph_format.space_before = Pt(3)
-    p.paragraph_format.space_after = Pt(3)
-    if align:
-        p.alignment = align
-    add_text(p, text, bold=bold, size=size, color=color)
+    lines = (text or "").split("\n") or [""]
+    last = None
+    for i, line in enumerate(lines):
+        p = cell.paragraphs[0] if i == 0 else cell.add_paragraph()
+        p.paragraph_format.space_before = Pt(2)
+        p.paragraph_format.space_after = Pt(2)
+        if align:
+            p.alignment = align
+        add_text(p, line, bold=bold, size=size, color=color)
+        last = p
     if fill:
         shade_cell(cell, fill)
-    return p
+    return last
 
 
 def set_narrow_margins(section, cm=1.6):
