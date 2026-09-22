@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import shutil
 import zipfile
 from pathlib import Path
 
@@ -702,7 +703,7 @@ def teacher_notes() -> Document:
     doc = _new_doc()
     para(doc, "6. szakkör  ·  6szk", bold=True, size=11, color=W_TEAL, space_after=2)
     para(doc, "A fájl vége mesél", bold=True, size=22, color=W_NAVY)
-    para(doc, "Az egész csomag a 6szk mappában van. Ezt másold a hálózati meghajtóra.", size=12)
+    para(doc, "Az egész csomag a 6szk mappában van (a tanitas gyökérben, és a hálózati 6szk-ban is).", size=12)
     para(doc, "Kivetítő: 6szk_kiterjesztesek.pptx", size=12)
     para(doc, "Online gyakorló", bold=True, size=14, color=W_NAVY, space_before=10)
     para(doc, f"LearningApps — Kiterjesztések csoportosítása: {LEARNINGAPPS}", size=12)
@@ -780,7 +781,7 @@ def student_practice() -> Document:
     )
 
 
-def build_all(szk: Path) -> None:
+def build_all(szk: Path, extra: Path | None = None) -> None:
     icon_dir = Path("/tmp/kiterjesztesek-icons")
     img_dir = Path("/tmp/kiterjesztesek-img")
     icon_dir.mkdir(parents=True, exist_ok=True)
@@ -790,14 +791,22 @@ def build_all(szk: Path) -> None:
     win_defaults_mock(img_dir / "win_defaults.png")
     win_openwith_mock(img_dir / "win_openwith.png")
     zip_flow_mock(img_dir / "zip_flow.png")
+    if szk.exists():
+        shutil.rmtree(szk)
     szk.mkdir(parents=True, exist_ok=True)
     make_samples(szk / "mintak", img_dir)
     build_ppt(icon_dir, img_dir).save(szk / "6szk_kiterjesztesek.pptx")
     save_doc(teacher_notes(), szk / "6szk_tanari.docx")
     save_doc(student_practice(), szk / "6szk_gyakorlo.docx")
+    if extra:
+        if extra.exists():
+            shutil.rmtree(extra)
+        shutil.copytree(szk, extra)
     print("OK 6szk", szk)
+    if extra:
+        print("OK háló", extra)
 
 
 if __name__ == "__main__":
-    SZK = Path(__file__).resolve().parent.parent.parent / "6szk"
-    build_all(SZK)
+    repo = Path(__file__).resolve().parents[3]
+    build_all(repo / "6szk", extra=repo / "oravazlatok" / "digitalis-kultura-4" / "halozat" / "6szk")
