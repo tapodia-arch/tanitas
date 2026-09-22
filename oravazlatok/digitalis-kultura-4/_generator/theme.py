@@ -201,28 +201,29 @@ def header_bar(slide, kicker: str, title: str):
     tb(slide, PptInches(0.55), PptInches(0.40), PptInches(12.2), PptInches(0.68), title, size=28, color=WHITE, bold=True)
 
 
-def footer(slide, n: int, page: str):
+def footer(slide, n: int, page: str, course: str | None = None):
     fill_shape(slide, 0, PptInches(7.22), SLIDE_W, PptInches(0.28), NAVY)
-    tb(slide, PptInches(0.5), PptInches(7.22), PptInches(8), PptInches(0.28), f"Digitális kultúra 4.  ·  {n}. óra", size=11, color=WHITE, anchor=MSO_ANCHOR.MIDDLE)
+    left = course or f"Digitális kultúra 4.  ·  {n}. óra"
+    tb(slide, PptInches(0.5), PptInches(7.22), PptInches(8), PptInches(0.28), left, size=11, color=WHITE, anchor=MSO_ANCHOR.MIDDLE)
     tb(slide, PptInches(10.5), PptInches(7.22), PptInches(2.4), PptInches(0.28), page, size=11, color=WHITE, align=PP_ALIGN.RIGHT, anchor=MSO_ANCHOR.MIDDLE)
 
 
-def title_slide(prs, n, topic, title, subtitle, tk):
+def title_slide(prs, n, topic, title, subtitle, tk, *, badge: str | None = None, meta: str | None = None):
     slide = blank_slide(prs)
     fill_shape(slide, 0, 0, PptInches(0.28), SLIDE_H, TEAL)
     fill_shape(slide, 0, 0, SLIDE_W, PptInches(0.28), NAVY)
     fill_shape(slide, 0, PptInches(7.22), SLIDE_W, PptInches(0.28), NAVY)
-    badge = rounded(slide, PptInches(0.7), PptInches(1.35), PptInches(2.35), PptInches(0.48), CORAL)
-    set_box_text(badge, [f"{n}. óra"], size=16, color=WHITE, align=PP_ALIGN.CENTER)
+    badge_box = rounded(slide, PptInches(0.7), PptInches(1.35), PptInches(2.55), PptInches(0.48), CORAL)
+    set_box_text(badge_box, [badge or f"{n}. óra"], size=16, color=WHITE, align=PP_ALIGN.CENTER)
     tb(slide, PptInches(0.7), PptInches(2.05), PptInches(12), PptInches(0.4), topic.upper(), size=14, color=TEAL, bold=True)
     tb(slide, PptInches(0.7), PptInches(2.5), PptInches(12), PptInches(1.6), title, size=40, color=NAVY, bold=True)
     tb(slide, PptInches(0.7), PptInches(4.25), PptInches(11.5), PptInches(1.1), subtitle, size=20, color=MUTED)
-    tb(slide, PptInches(0.7), PptInches(6.35), PptInches(11), PptInches(0.5), f"OH-DIG04TA  ·  {tk}  ·  45 perc  ·  4.b", size=14, color=NAVY, bold=True)
+    tb(slide, PptInches(0.7), PptInches(6.35), PptInches(11), PptInches(0.5), meta or f"OH-DIG04TA  ·  {tk}  ·  45 perc  ·  4.b", size=14, color=NAVY, bold=True)
     return slide
 
 
-def content_slide(prs, n, kicker, title, page=""):
+def content_slide(prs, n, kicker, title, page="", *, course: str | None = None):
     slide = blank_slide(prs)
     header_bar(slide, kicker, title)
-    footer(slide, n, page)
+    footer(slide, n, page, course=course)
     return slide

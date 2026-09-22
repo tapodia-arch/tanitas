@@ -12,7 +12,6 @@ from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font, PatternFill, Border, Side
 
 from assets import make_all
-from kiterjesztesek import build_all as build_kiterjesztesek
 from lessons_a import all_lessons as a
 from lessons_b import all_lessons as b
 from lessons_c import all_lessons as c
@@ -132,7 +131,6 @@ def main():
 
     make_all(OUT)
     excel_o22(HALO / "o22" / "4dk_o22_diagram.xlsx")
-    build_kiterjesztesek(OUT)
     save_doc(hasznalat(), OUT / "00_OLVASD_EL.docx")
     save_doc(forrasjegyzek(lessons), FORRAS / "00_forrasjegyzek.docx")
 

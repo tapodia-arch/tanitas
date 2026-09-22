@@ -244,8 +244,10 @@ def student_doc(L: dict) -> Document:
     doc = _new_doc()
     n = L["n"]
     P = L["practice"]
+    heading = L.get("heading") or f"Digitális kultúra 4.  ·  {n}. óra"
+    save_as = L.get("save_as") or f"4dk_o{n:02d}_vezeteknev_keresztnev.docx"
 
-    para(doc, f"Digitális kultúra 4.  ·  {n}. óra", bold=True, size=11, color=W_TEAL, space_after=2)
+    para(doc, heading, bold=True, size=11, color=W_TEAL, space_after=2)
     para(doc, L["title"], bold=True, size=20, color=W_NAVY, space_after=6)
 
     box = doc.add_table(rows=1, cols=1)
@@ -254,7 +256,7 @@ def student_doc(L: dict) -> Document:
         box.cell(0, 0),
         "1. Másold ezt a fájlt a [TANANYAG-MAPPA] mappából a [SAJÁT-MAPPA] mappádba.\n"
         "2. Csak a saját mappádban dolgozz.\n"
-        f"3. Mentés másként, ez a név:  4dk_o{n:02d}_vezeteknev_keresztnev.docx\n"
+        f"3. Mentés másként, ez a név:  {save_as}\n"
         "   (a vezetékneved és a keresztneved kisbetűvel, ékezet nélkül)",
         size=12,
         fill=W_SOFT,

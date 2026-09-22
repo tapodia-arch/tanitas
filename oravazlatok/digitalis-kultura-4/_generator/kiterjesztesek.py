@@ -1,4 +1,4 @@
-"""Kiterjesztések oktató PPT, mintafájlok, tanári jegyzet — 5. óra."""
+"""Kiterjesztések oktatóanyag — 6. szakkör (6szk)."""
 
 from __future__ import annotations
 
@@ -40,7 +40,7 @@ from theme import (
     tb,
     title_slide,
 )
-from word_lib import _new_doc, save_doc
+from word_lib import _new_doc, save_doc, student_doc
 
 FONT = Path("/usr/share/fonts/truetype/macos/Inter-Regular.ttf")
 FONT_B = Path("/usr/share/fonts/truetype/macos/Inter-Bold.ttf")
@@ -57,6 +57,8 @@ IMG = (26, 122, 116)
 
 LEARNINGAPPS = "https://learningapps.org/6636364"
 LEARNINGAPPS_VIEW = "https://learningapps.org/view6636364"
+COURSE = "Digitális kultúra  ·  6. szakkör"
+N = 6
 
 
 def _f(size: int, bold: bool = False) -> ImageFont.FreeTypeFont:
@@ -271,8 +273,12 @@ def ext_row(slide, y, items, icon_dir):
         x += w + gap
 
 
+def slide(prs, kicker, title, page=""):
+    return content_slide(prs, N, kicker, title, page, course=COURSE)
+
+
 def family_slide(prs, n, kicker, title, lead, items, icon_dir, page):
-    s = content_slide(prs, n, kicker, title, page)
+    s = slide(prs, kicker, title, page)
     tb(s, Inches(0.55), Inches(1.38), Inches(12.2), Inches(0.42), lead, size=16, color=MUTED)
     ext_row(s, Inches(1.9), items[:5], icon_dir)
     if len(items) > 5:
@@ -281,18 +287,20 @@ def family_slide(prs, n, kicker, title, lead, items, icon_dir, page):
 
 
 def build_ppt(icon_dir: Path, img_dir: Path) -> object:
-    n = 5
+    n = N
     prs = new_prs()
     title_slide(
         prs,
         n,
-        "II. A digitális eszközök használata",
+        "Szakkör",
         "A fájl vége mesél",
         "Kiterjesztések, programok, társítás — Windows 10",
-        "14–15. oldal",
+        "",
+        badge="6. szakkör",
+        meta="6szk  ·  kiterjesztések  ·  társítás  ·  Windows 10",
     )
 
-    s = content_slide(prs, n, "Egy pont, és utána jön", "Mi a kiterjesztés?", "2")
+    s = slide(prs, "Egy pont, és utána jön", "Mi a kiterjesztés?", "2")
     rounded(s, Inches(0.55), Inches(1.7), Inches(12.2), Inches(2.0), WHITE)
     tb(s, Inches(0.9), Inches(2.05), Inches(11.5), Inches(1.3), "dolgozat  .  docx", size=40, color=NAVY, bold=True, align=PP_ALIGN.CENTER)
     tb(s, Inches(0.9), Inches(3.15), Inches(5.4), Inches(0.4), "a fájl neve", size=16, color=MUTED, align=PP_ALIGN.CENTER)
@@ -310,10 +318,10 @@ def build_ppt(icon_dir: Path, img_dir: Path) -> object:
         tb(s, x + Inches(0.22), Inches(4.25), Inches(3.5), Inches(0.55), h, size=18, color=NAVY, bold=True)
         tb(s, x + Inches(0.22), Inches(4.9), Inches(3.5), Inches(1.7), b, size=16, color=INK)
 
-    s = content_slide(prs, n, "Különben nem látod a .docx-et", "Kapcsold be a kiterjesztést", "3")
+    s = slide(prs, "Különben nem látod a .docx-et", "Kapcsold be a kiterjesztést", "3")
     pic(s, img_dir / "win_ext.png", Inches(0.7), Inches(1.45), Inches(12.0), Inches(5.55))
 
-    s = content_slide(prs, n, "Nyolc család", "Ezekkel találkozol órán", "4")
+    s = slide(prs, "Nyolc család", "Ezekkel találkozol a szakkörön", "4")
     families = [
         ("Szöveg", ".doc  .docx  .odt  .txt", DOC),
         ("Táblázat", ".xls  .xlsx  .ods", XLS),
@@ -395,7 +403,7 @@ def build_ppt(icon_dir: Path, img_dir: Path) -> object:
         "8",
     )
 
-    s = content_slide(prs, n, "Ezt futtatod, nem olvasod", "Programok  ·  vigyázat", "9")
+    s = slide(prs, "Ezt futtatod, nem olvasod", "Programok  ·  vigyázat", "9")
     ext_row(
         s,
         Inches(1.55),
@@ -451,7 +459,7 @@ def build_ppt(icon_dir: Path, img_dir: Path) -> object:
         "11",
     )
 
-    s = content_slide(prs, n, "Amit látsz", "Kép", "12")
+    s = slide(prs, "Amit látsz", "Kép", "12")
     tb(s, Inches(0.55), Inches(1.38), Inches(12.2), Inches(0.4), "Fényképek, Paint, böngésző. A .gif mozoghat. A .jpg a fénykép, a .png az ábra.", size=16, color=MUTED)
     ext_row(
         s,
@@ -473,12 +481,12 @@ def build_ppt(icon_dir: Path, img_dir: Path) -> object:
         Inches(11.5),
         Inches(1.4),
         "A .jpeg ugyanaz, mint a .jpg. Paintben: Fájl → Mentés másként → típus.\n"
-        "A minták a hálón: kiterjesztesek mappa — jpg, png, bmp, gif.",
+        "A minták a 6szk/mintak mappában: jpg, png, bmp, gif.",
         size=16,
         color=INK,
     )
 
-    s = content_slide(prs, n, "Okosság — ügyeseknek / tanári demo", "A .docx belül egy ZIP", "13")
+    s = slide(prs, "Okosság — ügyeseknek / tanári demo", "A .docx belül egy ZIP", "13")
     tb(
         s,
         Inches(0.55),
@@ -503,7 +511,7 @@ def build_ppt(icon_dir: Path, img_dir: Path) -> object:
         color=INK,
     )
 
-    s = content_slide(prs, n, "Egy kiterjesztés — egy program", "Társítás", "14")
+    s = slide(prs, "Egy kiterjesztés — egy program", "Társítás", "14")
     rounded(s, Inches(0.55), Inches(1.55), Inches(6.0), Inches(5.3), WHITE)
     fill_shape(s, Inches(0.55), Inches(1.55), Inches(6.0), Inches(0.7), TEAL)
     tb(s, Inches(0.85), Inches(1.65), Inches(5.4), Inches(0.5), "Társítás", size=22, color=WHITE, bold=True)
@@ -537,13 +545,13 @@ def build_ppt(icon_dir: Path, img_dir: Path) -> object:
         color=INK,
     )
 
-    s = content_slide(prs, n, "Windows 10", "Alapértelmezett alkalmazás", "15")
+    s = slide(prs, "Windows 10", "Alapértelmezett alkalmazás", "15")
     pic(s, img_dir / "win_defaults.png", Inches(0.7), Inches(1.4), Inches(12.0), Inches(5.6))
 
-    s = content_slide(prs, n, "Windows 10", "Jobb klikk  ·  Megnyitás ezzel", "16")
+    s = slide(prs, "Windows 10", "Jobb klikk  ·  Megnyitás ezzel", "16")
     pic(s, img_dir / "win_openwith.png", Inches(0.7), Inches(1.4), Inches(12.0), Inches(5.6))
 
-    s = content_slide(prs, n, "Lépésről lépésre", "Így állítod át (Win 10)", "17")
+    s = slide(prs, "Lépésről lépésre", "Így állítod át (Win 10)", "17")
     steps = [
         "Start → fogaskerék (Beállítások).",
         "Alkalmazások → Alapértelmezett alkalmazások.",
@@ -558,7 +566,7 @@ def build_ppt(icon_dir: Path, img_dir: Path) -> object:
         rounded(s, Inches(1.4), y, Inches(11.35), Inches(0.9), WHITE)
         tb(s, Inches(1.7), y + Inches(0.22), Inches(10.8), Inches(0.5), step, size=18, color=INK)
 
-    s = content_slide(prs, n, "Most ti jöttök", "Gyakorló: csoportosítás", "18")
+    s = slide(prs, "Most ti jöttök", "Gyakorló: csoportosítás", "18")
     rounded(s, Inches(0.55), Inches(1.55), Inches(12.2), Inches(2.3), WHITE)
     fill_shape(s, Inches(0.55), Inches(1.55), Inches(0.16), Inches(2.3), TEAL)
     tb(s, Inches(1.0), Inches(1.7), Inches(11.3), Inches(0.5), "LearningApps — ha megy a net", size=22, color=NAVY, bold=True)
@@ -581,13 +589,13 @@ def build_ppt(icon_dir: Path, img_dir: Path) -> object:
         Inches(4.8),
         Inches(11.3),
         Inches(1.8),
-        "A sárga mezőbe betűt írsz: A szöveg, B kép, C hang/film, D program.\n"
+        "A 6szk_gyakorlo.docx sárga mezőjébe betűt írsz: A szöveg, B kép, C hang/film, D program.\n"
         "A játékban a .ppt a szöveges csoportba megy — ott aszerint rakd.",
         size=18,
         color=INK,
     )
 
-    s = content_slide(prs, n, "3 mondat, amit vidd magaddal", "Összefoglalás", "zárás")
+    s = slide(prs, "3 mondat, amit vidd magaddal", "Összefoglalás", "zárás")
     takes = [
         "A kiterjesztés megmondja, milyen fájl és melyik program nyissa.",
         "Társítás: dupla klikk = alapértelmezett. Jobb klikk = megnyitás ezzel.",
@@ -692,9 +700,10 @@ def make_samples(sample_dir: Path, img_dir: Path) -> None:
 
 def teacher_notes() -> Document:
     doc = _new_doc()
-    para(doc, "5. óra  ·  kiterjesztések — tanári jegyzet", bold=True, size=11, color=W_TEAL, space_after=2)
+    para(doc, "6. szakkör  ·  6szk", bold=True, size=11, color=W_TEAL, space_after=2)
     para(doc, "A fájl vége mesél", bold=True, size=22, color=W_NAVY)
-    para(doc, "Kivetítő: tanari/4dk_o05_kiterjesztesek.pptx  (a rövid 4dk_o05.pptx mellett).", size=12)
+    para(doc, "Az egész csomag a 6szk mappában van. Ezt másold a hálózati meghajtóra.", size=12)
+    para(doc, "Kivetítő: 6szk_kiterjesztesek.pptx", size=12)
     para(doc, "Online gyakorló", bold=True, size=14, color=W_NAVY, space_before=10)
     para(doc, f"LearningApps — Kiterjesztések csoportosítása: {LEARNINGAPPS}", size=12)
     para(doc, "Puzzle. A tanár nyitja a kivetítőn, vagy a diák a gépén, ha a net megy.", size=12)
@@ -706,19 +715,72 @@ def teacher_notes() -> Document:
         size=12,
     )
     para(doc, "Figyelem: a játékban a .ppt a szöveges csoportba tartozik. Mondd el, mielőtt játszanak.", size=12)
-    para(doc, "Ha nincs net: a 4dk_o05_gyakorlo.docx 4. feladata betűs csoportosítás.", size=12)
-    para(doc, "Mintafájlok a hálón", bold=True, size=14, color=W_NAVY, space_before=10)
-    para(doc, "halozat/o05/kiterjesztesek/  — txt, docx, xlsx, pptx, jpg, png, bmp, gif, zip.", size=12)
+    para(doc, "Ha nincs net: 6szk_gyakorlo.docx — betűs csoportosítás (A–D).", size=12)
+    para(doc, "Mintafájlok", bold=True, size=14, color=W_NAVY, space_before=10)
+    para(doc, "6szk/mintak/  — txt, docx, xlsx, pptx, jpg, png, bmp, gif, zip.", size=12)
     para(doc, "Intézőben kapcsold be a kiterjesztést, aztán nézzétek a végződéseket és az ikonokat.", size=12)
     para(doc, "Zip-okosság (ügyesek / tanári demo)", bold=True, size=14, color=W_NAVY, space_before=10)
-    para(doc, "Másolatot használj. 02_dolgozat.docx → .zip → kibontás → word/media. Részlet a mappában: TANARNAK_zip_okossag.txt", size=12)
+    para(doc, "Másolatot használj. mintak/02_dolgozat.docx → .zip → kibontás → word/media. Részlet: mintak/TANARNAK_zip_okossag.txt", size=12)
     para(doc, "Windows 10 társítás", bold=True, size=14, color=W_NAVY, space_before=10)
     para(doc, "Beállítások → Alkalmazások → Alapértelmezett alkalmazások. Vagy: jobb klikk → Megnyitás ezzel → Mindig ez…", size=12)
     para(doc, "A gépteremben az alapértelmezettet csak akkor állítsd, ha a gépprofil engedi. Elég a tanári gépen megmutatni.", size=12)
     return doc
 
 
-def build_all(out: Path) -> None:
+def student_practice() -> Document:
+    return student_doc(
+        {
+            "n": 6,
+            "heading": "Digitális kultúra  ·  6. szakkör",
+            "title": "Kiterjesztések",
+            "save_as": "6szk_vezeteknev_keresztnev.docx",
+            "practice": {
+                "intro": "A sárga mezőbe csak egy betűt írj. Ha van net, a tanár a LearningApps-et is megnyitja.",
+                "tasks": [
+                    {
+                        "kind": "choice",
+                        "text": "Írd a sárga mezőbe a betűt. Netes párja: https://learningapps.org/6636364",
+                        "choices": [
+                            ("A", "szöveg / dokumentum"),
+                            ("B", "kép"),
+                            ("C", "hang vagy film"),
+                            ("D", "program"),
+                        ],
+                        "items": [
+                            (".docx", "A"),
+                            (".jpg", "B"),
+                            (".mp3", "C"),
+                            (".exe", "D"),
+                            (".txt", "A"),
+                            (".png", "B"),
+                            (".mp4", "C"),
+                            (".bat", "D"),
+                        ],
+                    },
+                    {
+                        "kind": "choice",
+                        "text": "Melyik program nyitja? Írd a betűt.",
+                        "item_header": "Kiterjesztés",
+                        "choices": [
+                            ("A", "Word"),
+                            ("B", "Excel"),
+                            ("C", "PowerPoint"),
+                            ("D", "Fényképek / Paint"),
+                        ],
+                        "items": [
+                            (".docx", "A"),
+                            (".xlsx", "B"),
+                            (".pptx", "C"),
+                            (".png", "D"),
+                        ],
+                    },
+                ],
+            },
+        }
+    )
+
+
+def build_all(szk: Path) -> None:
     icon_dir = Path("/tmp/kiterjesztesek-icons")
     img_dir = Path("/tmp/kiterjesztesek-img")
     icon_dir.mkdir(parents=True, exist_ok=True)
@@ -728,16 +790,14 @@ def build_all(out: Path) -> None:
     win_defaults_mock(img_dir / "win_defaults.png")
     win_openwith_mock(img_dir / "win_openwith.png")
     zip_flow_mock(img_dir / "zip_flow.png")
-    samples = out / "halozat" / "o05" / "kiterjesztesek"
-    make_samples(samples, img_dir)
-    tanari = out / "tanari"
-    tanari.mkdir(parents=True, exist_ok=True)
-    build_ppt(icon_dir, img_dir).save(tanari / "4dk_o05_kiterjesztesek.pptx")
-    save_doc(teacher_notes(), tanari / "4dk_o05_kiterjesztesek_tanari.docx")
-    print("OK kiterjesztesek", tanari / "4dk_o05_kiterjesztesek.pptx")
-    print("mintak", samples)
+    szk.mkdir(parents=True, exist_ok=True)
+    make_samples(szk / "mintak", img_dir)
+    build_ppt(icon_dir, img_dir).save(szk / "6szk_kiterjesztesek.pptx")
+    save_doc(teacher_notes(), szk / "6szk_tanari.docx")
+    save_doc(student_practice(), szk / "6szk_gyakorlo.docx")
+    print("OK 6szk", szk)
 
 
 if __name__ == "__main__":
-    ROOT = Path(__file__).resolve().parent.parent
-    build_all(ROOT)
+    SZK = Path(__file__).resolve().parent.parent.parent / "6szk"
+    build_all(SZK)
