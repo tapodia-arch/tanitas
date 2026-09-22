@@ -1,0 +1,2 @@
+Ez egy .txt fájl. Jegyzettömb nyitja.
+A kiterjesztés: txt
