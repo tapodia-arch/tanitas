@@ -5,7 +5,10 @@ from __future__ import annotations
 from pathlib import Path
 
 from docx import Document
+from docx.enum.table import WD_CELL_VERTICAL_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.oxml import OxmlElement
+from docx.oxml.ns import qn
 from docx.shared import Cm, Pt, RGBColor
 
 from theme import (
@@ -16,11 +19,9 @@ from theme import (
     W_SOFT,
     W_TEAL,
     W_YELLOW,
-    add_text,
     cell_text,
     para,
     set_narrow_margins,
-    shade_cell,
 )
 
 
@@ -36,6 +37,132 @@ def _new_doc():
 def save_doc(doc, path: Path):
     path.parent.mkdir(parents=True, exist_ok=True)
     doc.save(path)
+
+
+def _plain(it) -> str:
+    if isinstance(it, (list, tuple)):
+        return str(it[0])
+    return str(it)
+
+
+def _answer(it) -> str:
+    if isinstance(it, (list, tuple)) and len(it) >= 2:
+        return str(it[1])
+    return ""
+
+
+def _set_row_height(row, twips=420):
+    tr = row._tr
+    trPr = tr.get_or_add_trPr()
+    for old in trPr.findall(qn("w:trHeight")):
+        trPr.remove(old)
+    h = OxmlElement("w:trHeight")
+    h.set(qn("w:val"), str(twips))
+    h.set(qn("w:hRule"), "atLeast")
+    trPr.append(h)
+
+
+def _set_widths(table, widths_cm):
+    table.autofit = False
+    for row in table.rows:
+        for i, w in enumerate(widths_cm):
+            row.cells[i].width = Cm(w)
+
+
+def _choice_answer_lines(L: dict) -> list[str]:
+    lines = []
+    tasks = L.get("practice", {}).get("tasks", [])
+    for i, task in enumerate(tasks, start=1):
+        kind = task.get("kind", "write")
+        bits = []
+        if kind in ("choice", "letters"):
+            for j, it in enumerate(task.get("items", []), start=1):
+                a = _answer(it)
+                if a:
+                    bits.append(f"{j}={a}")
+        elif kind == "mc":
+            for j, q in enumerate(task.get("questions", []), start=1):
+                a = q.get("answer")
+                if a:
+                    bits.append(f"{j}={a}")
+        if bits:
+            lines.append(f"Feladat {i}: " + ", ".join(bits))
+    return lines
+
+
+def _render_task(doc, i: int, task: dict) -> None:
+    title = f"Feladat {i}"
+    if task.get("points"):
+        title += f"  ·  {task['points']} pont"
+    para(doc, title, bold=True, size=14, color=W_NAVY, space_before=10, space_after=4)
+    para(doc, task["text"], size=12, space_after=4)
+
+    kind = task.get("kind", "write")
+    if kind in ("choice", "letters"):
+        _choice_block(doc, task)
+    elif kind == "mc":
+        _mc_block(doc, task)
+    else:
+        rows = task.get("rows", 2)
+        t = doc.add_table(rows=rows, cols=1)
+        t.style = "Table Grid"
+        for r in range(rows):
+            cell_text(t.rows[r].cells[0], task.get("hint", "") if r == 0 else "", size=12, fill=W_YELLOW)
+            t.rows[r].cells[0].width = Cm(18)
+            _set_row_height(t.rows[r], 360)
+
+
+def _choice_block(doc, task: dict) -> None:
+    choices = task.get("choices") or []
+    if choices:
+        legend = doc.add_table(rows=1, cols=len(choices))
+        legend.style = "Table Grid"
+        for j, ch in enumerate(choices):
+            letter, label = ch[0], ch[1]
+            cell_text(
+                legend.rows[0].cells[j],
+                f"{letter} = {label}",
+                bold=True,
+                size=12,
+                color=RGBColor(255, 255, 255),
+                fill=W_HEADER,
+                align=WD_ALIGN_PARAGRAPH.CENTER,
+            )
+        _set_widths(legend, [18 / len(choices)] * len(choices))
+        para(doc, "", space_after=4)
+
+    items = task.get("items") or []
+    header = task.get("item_header", "Fogalom")
+    t = doc.add_table(rows=1 + len(items), cols=3)
+    t.style = "Table Grid"
+    cell_text(t.rows[0].cells[0], "#", bold=True, size=11, color=RGBColor(255, 255, 255), fill=W_HEADER, align=WD_ALIGN_PARAGRAPH.CENTER)
+    cell_text(t.rows[0].cells[1], header, bold=True, size=11, color=RGBColor(255, 255, 255), fill=W_HEADER)
+    cell_text(t.rows[0].cells[2], "Betű", bold=True, size=11, color=RGBColor(255, 255, 255), fill=W_HEADER, align=WD_ALIGN_PARAGRAPH.CENTER)
+    for r, it in enumerate(items, start=1):
+        cell_text(t.rows[r].cells[0], str(r), size=12, fill=W_SOFT if r % 2 == 0 else None, align=WD_ALIGN_PARAGRAPH.CENTER)
+        cell_text(t.rows[r].cells[1], _plain(it), size=12, fill=W_SOFT if r % 2 == 0 else None)
+        cell_text(t.rows[r].cells[2], "", size=16, fill=W_YELLOW, align=WD_ALIGN_PARAGRAPH.CENTER)
+        t.rows[r].cells[2].vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
+        _set_row_height(t.rows[r], 420)
+    _set_widths(t, [1.4, 14.1, 2.5])
+
+
+def _mc_block(doc, task: dict) -> None:
+    questions = task.get("questions") or []
+    t = doc.add_table(rows=1 + len(questions), cols=3)
+    t.style = "Table Grid"
+    cell_text(t.rows[0].cells[0], "#", bold=True, size=11, color=RGBColor(255, 255, 255), fill=W_HEADER, align=WD_ALIGN_PARAGRAPH.CENTER)
+    cell_text(t.rows[0].cells[1], "Kérdés", bold=True, size=11, color=RGBColor(255, 255, 255), fill=W_HEADER)
+    cell_text(t.rows[0].cells[2], "Betű", bold=True, size=11, color=RGBColor(255, 255, 255), fill=W_HEADER, align=WD_ALIGN_PARAGRAPH.CENTER)
+    for r, q in enumerate(questions, start=1):
+        opts = "     ".join(f"{let} = {lab}" for let, lab in q.get("choices", []))
+        body = q["q"] + ("\n" + opts if opts else "")
+        cell_text(t.rows[r].cells[0], str(r), size=12, fill=W_SOFT if r % 2 == 0 else None, align=WD_ALIGN_PARAGRAPH.CENTER)
+        cell_text(t.rows[r].cells[1], body, size=12, fill=W_SOFT if r % 2 == 0 else None)
+        cell_text(t.rows[r].cells[2], "", size=16, fill=W_YELLOW, align=WD_ALIGN_PARAGRAPH.CENTER)
+        t.rows[r].cells[2].vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
+        _set_row_height(t.rows[r], 700)
+    _set_widths(t, [1.4, 14.1, 2.5])
 
 
 def teacher_doc(L: dict) -> Document:
@@ -95,6 +222,12 @@ def teacher_doc(L: dict) -> Document:
         for line in L["key"]:
             para(doc, line, size=12)
 
+    auto = _choice_answer_lines(L)
+    if auto:
+        para(doc, "Betűs megoldás (gyors javítás)", bold=True, size=14, color=W_CORAL, space_before=10, space_after=4)
+        for line in auto:
+            para(doc, line, size=12)
+
     para(
         doc,
         "A tankönyvi ábrák és feladatok az Oktatási Hivatal OH-DIG04TA kiadványából valók. "
@@ -111,8 +244,10 @@ def student_doc(L: dict) -> Document:
     doc = _new_doc()
     n = L["n"]
     P = L["practice"]
+    heading = L.get("heading") or f"Digitális kultúra 4.  ·  {n}. óra"
+    save_as = L.get("save_as") or f"4dk_o{n:02d}_vezeteknev_keresztnev.docx"
 
-    para(doc, f"Digitális kultúra 4.  ·  {n}. óra", bold=True, size=11, color=W_TEAL, space_after=2)
+    para(doc, heading, bold=True, size=11, color=W_TEAL, space_after=2)
     para(doc, L["title"], bold=True, size=20, color=W_NAVY, space_after=6)
 
     box = doc.add_table(rows=1, cols=1)
@@ -121,7 +256,7 @@ def student_doc(L: dict) -> Document:
         box.cell(0, 0),
         "1. Másold ezt a fájlt a [TANANYAG-MAPPA] mappából a [SAJÁT-MAPPA] mappádba.\n"
         "2. Csak a saját mappádban dolgozz.\n"
-        f"3. Mentés másként, ez a név:  4dk_o{n:02d}_vezeteknev_keresztnev.docx\n"
+        f"3. Mentés másként, ez a név:  {save_as}\n"
         "   (a vezetékneved és a keresztneved kisbetűvel, ékezet nélkül)",
         size=12,
         fill=W_SOFT,
@@ -139,14 +274,7 @@ def student_doc(L: dict) -> Document:
     para(doc, P.get("intro", "Írj a sárga mezőkbe. Nem kell nyomtatni."), size=12, space_before=10, space_after=8)
 
     for i, task in enumerate(P["tasks"], start=1):
-        para(doc, f"Feladat {i}", bold=True, size=14, color=W_NAVY, space_before=10, space_after=4)
-        para(doc, task["text"], size=12, space_after=4)
-        rows = task.get("rows", 2)
-        t = doc.add_table(rows=rows, cols=1)
-        t.style = "Table Grid"
-        for r in range(rows):
-            cell_text(t.rows[r].cells[0], task.get("hint", "") if r == 0 else "", size=12, fill=W_YELLOW)
-            t.rows[r].cells[0].width = Cm(18)
+        _render_task(doc, i, task)
 
     if P.get("selfeval", True):
         para(doc, "Önértékelés", bold=True, size=14, color=W_NAVY, space_before=12, space_after=4)

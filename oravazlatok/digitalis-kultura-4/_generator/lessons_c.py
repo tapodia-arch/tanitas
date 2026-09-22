@@ -75,15 +75,15 @@ def all_lessons():
             "goals": [
                 "Felismered a spamt: nem kért üzenet, gyanús kérés.",
                 "Jó jelszó: hosszú, nem születésnap, nem a neved.",
-                "Kitöltöd a IV–V. dolgozatot.",
+                "Kitöltöd a IV–V. dolgozatot: a sárga mezőbe A, B vagy C.",
             ],
             "tools": "Rövid PPT, háló, Word dolgozat. Titkosírás nincs a dolgozatban.",
             "timing": [
                 ("0–10", "Spam és jelszó — 4 dia. Gyakorló jelszót NEM használunk sehol."),
-                ("10–40", "Dolgozat."),
+                ("10–40", "Dolgozat: betű a sárga mezőbe."),
                 ("40–45", "Mentés."),
             ],
-            "notes": "DOLGOZAT 2. A tankönyv kódtörős játéka maradhat szorgalmi a dolgozat UTÁN, külön lapon, kulcs nélkül a diáknál.",
+            "notes": "DOLGOZAT 2. Betűs lap, mint az 1. óra és a 10. dolgozat. A tankönyv kódtörős játéka maradhat szorgalmi a dolgozat UTÁN, külön lapon, kulcs nélkül a diáknál. SNI: extra idő; az 1–3. feladat (12 pont) elég, ha lassú.",
             "eval": "Írásbeli jegy. Sáv: 91–100% 5 … 50% alatt 1.",
             "ppt_lead": "A jelszó zár. A spam kopogtat, de nem kell ajtót nyitni.",
             "slides": [
@@ -112,23 +112,133 @@ def all_lessons():
                 "A spamnek nem válaszolunk.",
                 "A dolgozat a saját mappában készül.",
             ],
+            "ppt_practice": [
+                "Másold a dolgozatot a saját mappádba.",
+                "A sárga mezőbe egy betűt írj: A, B vagy C.",
+                "Mentés: 4dk_o26_vezeteknev_keresztnev.docx",
+            ],
             "practice": {
-                "intro": "Dolgozat. 20 pont. Gyakorló jelszót írj — ilyet sehol ne használj.",
+                "intro": "Dolgozat. 20 pont. A sárga mezőbe csak egy betűt írj (A, B vagy C). Nem kell mondat. Jelszót sehol ne használj a való életben ebből a lapról.",
                 "selfeval": False,
                 "tasks": [
-                    {"text": "(3 pont) Írj három jelet, ami álhírre utalhat.", "rows": 3},
-                    {"text": "(2 pont) Mi a különbség a hír és a reklám között?", "rows": 2},
-                    {"text": "(3 pont) Mi a levélszemét (spam)? Mit csinálsz vele?", "rows": 2},
-                    {"text": "(4 pont) Írj egy GYAKORLÓ jelszót, ami hosszú és nem a neved. Mellé: miért jó? Ezt a jelszót sehol ne használd.", "rows": 2},
-                    {"text": "(4 pont) Kulcsszó: mire való? Írj egy keresési példát (téma + 2 kulcsszó + a találat címét nem kell most).", "rows": 2},
-                    {"text": "(4 pont) Miért kell a kép forrását leírni? És .xlsx mire való? Két mondat.", "rows": 2},
+                    {
+                        "kind": "choice",
+                        "points": 4,
+                        "text": "Milyen üzenet? Írd a sárga mezőbe a betűt.",
+                        "item_header": "Szöveg",
+                        "choices": [
+                            ("A", "megbízható hír"),
+                            ("B", "reklám"),
+                            ("C", "álhír / gyanús"),
+                        ],
+                        "items": [
+                            ("Az iskola honlapja: holnap tanítási szünet van.", "A"),
+                            ("Vegyél most, utolsó darab, csak ma!", "B"),
+                            ("Szenzáció: a tanárod milliót nyert, add meg a jelszavad!", "C"),
+                            ("Ingyen tablet, csak a születési adataid kellenek.", "C"),
+                        ],
+                    },
+                    {
+                        "kind": "choice",
+                        "points": 4,
+                        "text": "Jó vagy rossz jelszó? Írd a betűt. Ezeket sehol ne használd.",
+                        "item_header": "Jelszó (csak példa)",
+                        "choices": [
+                            ("A", "jó jelszó"),
+                            ("B", "rossz jelszó"),
+                        ],
+                        "items": [
+                            ("anna2016", "B"),
+                            ("KekHaz!alma7", "A"),
+                            ("1234", "B"),
+                            ("kutya", "B"),
+                        ],
+                    },
+                    {
+                        "kind": "choice",
+                        "points": 4,
+                        "text": "Levélszemét (spam) vagy rendes üzenet? Írd a betűt.",
+                        "item_header": "Üzenet",
+                        "choices": [
+                            ("A", "spam / levélszemét"),
+                            ("B", "rendes üzenet"),
+                        ],
+                        "items": [
+                            ("Ismeretlen: Nyerd meg az autót, kattints most!", "A"),
+                            ("Tanár: Holnap hozzátok a füzetet.", "B"),
+                            ("Azonnal add meg a jelszavad, különben töröljük a fiókod.", "A"),
+                            ("Osztálytárs: Kölcsönadnád a ceruzádat szünetben?", "B"),
+                        ],
+                    },
+                    {
+                        "kind": "mc",
+                        "points": 4,
+                        "text": "Válaszd ki a helyeset. A sárga mezőbe egy betűt írj.",
+                        "questions": [
+                            {
+                                "q": "Mire való a kulcsszó?",
+                                "choices": [
+                                    ("A", "keresésre a neten"),
+                                    ("B", "rajzolásra"),
+                                    ("C", "a gép bekapcsolására"),
+                                ],
+                                "answer": "A",
+                            },
+                            {
+                                "q": "Micsoda az .xlsx fájl?",
+                                "choices": [
+                                    ("A", "kép"),
+                                    ("B", "táblázat"),
+                                    ("C", "bemutató"),
+                                ],
+                                "answer": "B",
+                            },
+                            {
+                                "q": "Miért írjuk le a kép forrását?",
+                                "choices": [
+                                    ("A", "hogy szebb legyen"),
+                                    ("B", "mert nem a miénk, jelezzük"),
+                                    ("C", "hogy nagyobb legyen a fájl"),
+                                ],
+                                "answer": "B",
+                            },
+                            {
+                                "q": "Mit csinálsz a spammel?",
+                                "choices": [
+                                    ("A", "megnyitom és rákattintok"),
+                                    ("B", "nem nyitom meg, szólok felnőttnek"),
+                                    ("C", "beírom a jelszavam"),
+                                ],
+                                "answer": "B",
+                            },
+                        ],
+                    },
+                    {
+                        "kind": "choice",
+                        "points": 4,
+                        "text": "Igaz vagy hamis? Írd a betűt.",
+                        "item_header": "Állítás",
+                        "choices": [
+                            ("A", "igaz"),
+                            ("B", "hamis"),
+                        ],
+                        "items": [
+                            ("A jelszót a füzet fedelére írjuk, hogy ne felejtsük el.", "B"),
+                            ("Ha siettet (azonnal kattints), az gyanús.", "A"),
+                            ("Keresésnél egyetlen szó mindig elég.", "B"),
+                            ("A más képét szabad sajátunkként bemutatni.", "B"),
+                        ],
+                    },
                 ],
             },
             "key": [
                 "20 pont. 18–20: 5; 15–17: 4; 13–14: 3; 11–12: 2; 0–10: 1.",
-                "1: szenzáció, nincs forrás, túl szép/ijesztő.",
-                "3: nem kért üzenet; nem nyitom, szólnak felnőttnek.",
-                "4: pont jár a szabályért, nem a „titkos” jelszó kitalálásáért — ha a kutya+születésnap, levonás.",
+                "Minden sárga mező 1 pont. Kis-nagybetű mindegy.",
+                "1: A hír, B reklám, C álhír/gyanús.",
+                "2: B, A, B, B — jó a hosszú, nem név/szám.",
+                "3: A spam, B rendes.",
+                "4: A, B, B, B.",
+                "5: B, A, B, B.",
             ],
         },
         {
