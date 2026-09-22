@@ -1,9 +1,0 @@
-ZIP-okosság (másolaton!)
-1. Kapcsold be: Intéző → Nézet → Fájlnévkiterjesztések.
-2. Másold a 02_dolgozat.docx fájlt.
-3. A másolatot nevezd át: 02_dolgozat.zip
-4. Jobb klikk → Kibontás mind / Extract.
-5. word/media  — itt a kép.
-
-Ebben a mintában: word/media/image1.jpg
-xlsx: xl/media     pptx: ppt/media     odt is zip.
